@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Literature Review Dashboards</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",sans-serif;background:#0f1117;color:#e0e0e0;min-height:100vh}
+header{background:linear-gradient(135deg,#1a1f2e,#252d40);padding:24px 32px;border-bottom:1px solid #2e3650}
+header h1{font-size:1.5rem;font-weight:700;color:#7eb8f7}
+header p{font-size:.85rem;color:#8892a4;margin-top:4px}
+#upload-zone{margin:32px auto;max-width:600px;border:2px dashed #3a4460;border-radius:16px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .25s;background:#141824}
+#upload-zone:hover{border-color:#7eb8f7;background:#1a2035}
+#upload-zone p{color:#8892a4;font-size:.9rem}
+#upload-zone strong{color:#7eb8f7}
+#file-input{display:none}
+#status{text-align:center;padding:8px;font-size:.85rem;color:#7eb8f7;min-height:24px}
+#app{display:none;padding:24px 32px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.tab{padding:8px 16px;border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;background:#1a1f2e;border:1px solid #2e3650;color:#8892a4;transition:all .2s}
+.tab.active{background:#7eb8f7;color:#0f1117;border-color:#7eb8f7}
+.tab:hover{border-color:#7eb8f7;color:#7eb8f7}
+.dashboard{display:none}
+.dashboard.active{display:block}
+.dash-title{font-size:1.15rem;font-weight:700;color:#7eb8f7;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #2e3650}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+.card{background:#141824;border:1px solid #2e3650;border-radius:12px;padding:20px}
+.card h3{font-size:.82rem;font-weight:600;color:#8892a4;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.chart-wrap{position:relative;height:240px}
+.tall-wrap{position:relative;height:300px}
+.pie-wrap{position:relative;height:260px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+.stat{background:#1a1f2e;border-radius:8px;padding:12px;text-align:center}
+.stat .val{font-size:1.5rem;font-weight:700;color:#7eb8f7}
+.stat .lbl{font-size:.75rem;color:#8892a4;margin-top:2px}
+.quad-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:20px}
+.quad{border-radius:8px;padding:20px;text-align:center}
+.quad .qn{font-size:2rem;font-weight:800}
+.quad .ql{font-size:.8rem;font-weight:600;margin-top:4px}
+.q1{background:#1a3a2a;color:#4ade80}
+.q2{background:#1a2a3a;color:#60a5fa}
+.q3{background:#3a3a1a;color:#fbbf24}
+.q4{background:#3a1a1a;color:#f87171}
+#export-btn{margin-top:16px;padding:10px 24px;background:#7eb8f7;color:#0f1117;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Literature Review Categorization Dashboards</h1>
+  <p>Upload your Excel screening file to generate all 7 analysis dashboards</p>
+</header>
+<div id="upload-zone" onclick="document.getElementById('file-input').click()">
+  <p style="font-size:2rem;margin-bottom:8px">📂</p>
+  <p><strong>Click to upload</strong> or drag and drop your Excel file</p>
+  <p style="margin-top:6px;font-size:.78rem">Expects a sheet named <strong>Screening</strong> with columns: abstract, year, doi</p>
+</div>
+<input type="file" id="file-input" accept=".xlsx,.xls,.csv"/>
+<div id="status"></div>
+<div id="app">
+  <div class="tabs" id="tabs"></div>
+  <div id="dashboards"></div>
+  <button id="export-btn" onclick="exportAll()">Download All Charts as PNG</button>
+</div>
+
+<script>
+var CLR = ['#7eb8f7','#f97316','#4ade80','#f472b6','#a78bfa','#fbbf24','#34d399','#fb923c','#818cf8','#e879f9'];
+var allCharts = [];
+var gData = null;
+
+var uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', function(e){ e.preventDefault(); uz.style.borderColor='#7eb8f7'; });
+uz.addEventListener('dragleave', function(){ uz.style.borderColor=''; });
+uz.addEventListener('drop', function(e){ e.preventDefault(); uz.style.borderColor=''; handleFile(e.dataTransfer.files[0]); });
+document.getElementById('file-input').addEventListener('change', function(e){ handleFile(e.target.files[0]); });
+
+function setStatus(m){ document.getElementById('status').textContent = m; }
+
+function handleFile(f) {
+  if (!f) return;
+  setStatus('Reading file...');
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var wb = XLSX.read(e.target.result, {type:'array'});
+      var sn = wb.SheetNames.find(function(s){ return /screen/i.test(s); }) || wb.SheetNames[0];
+      var ws = wb.Sheets[sn];
+      var raw = XLSX.utils.sheet_to_json(ws, {defval:''});
+      if (!raw.length) { setStatus('Sheet appears empty.'); return; }
+      setStatus('Loaded ' + raw.length + ' rows from sheet "' + sn + '". Computing scores...');
+      setTimeout(function(){ processData(raw); }, 60);
+    } catch(err) { setStatus('Error: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(f);
+}
+
+function findKey(row, kw) {
+  var keys = Object.keys(row);
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i].toLowerCase().indexOf(kw.toLowerCase()) !== -1) return keys[i];
+  }
+  return null;
+}
+
+function kwCount(text, kw) {
+  if (!text) return 0;
+  var t = text.toLowerCase();
+  var n = 0, i = 0;
+  while ((i = t.indexOf(kw, i)) !== -1) { n++; i += kw.length; }
+  return n;
+}
+
+function scoreKws(text, kws, cap) {
+  var s = 0;
+  for (var i = 0; i < kws.length; i++) s += kwCount(text, kws[i]);
+  return Math.min(cap, s);
+}
+
+function avg(arr) {
+  if (!arr.length) return 0;
+  return arr.reduce(function(a,b){ return a+b; }, 0) / arr.length;
+}
+
+function processData(raw) {
+  var N = raw.length;
+  var sample = raw[0];
+  var abKey  = findKey(sample, 'abstract');
+  var yrKey  = findKey(sample, 'year');
+  var doiKey = findKey(sample, 'doi');
+
+  var abstracts = raw.map(function(r){ return abKey ? String(r[abKey] || '') : ''; });
+  var years     = raw.map(function(r){ var v = yrKey ? parseFloat(r[yrKey]) : NaN; return isNaN(v) ? NaN : v; });
+  var dois      = raw.map(function(r){ return doiKey ? String(r[doiKey] || '') : ''; });
+
+  var kwRel  = ['structural','health','monitoring','sensor','damage','vibration','optical'];
+  var kwPurp = ['method','model','algorithm','approach','framework','system','technique'];
+  var kwImp  = ['novel','significant','critical','key','important','impact','proposed','benchmark'];
+  var kwPp   = ['bridge','building','beam','structure','infrastructure','pipeline','tunnel'];
+  var kwIi   = ['sensor','fiber','optical','accelerometer','strain','camera','piezoelectric'];
+  var kwCc   = ['comparison','versus','compared','baseline','conventional','traditional'];
+  var kwOo   = ['damage','detection','monitoring','assessment','classification','prediction'];
+  var kwSs   = ['experimental','numerical','simulation','field','laboratory','case study'];
+
+  var R=[], Pu=[], imp=[], P=[], I=[], C=[], O=[], S=[];
+  for (var i = 0; i < N; i++) {
+    var t = abstracts[i].toLowerCase();
+    R.push(scoreKws(t,kwRel,10));
+    Pu.push(scoreKws(t,kwPurp,10));
+    imp.push(scoreKws(t,kwImp,999));
+    P.push(scoreKws(t,kwPp,5));
+    I.push(scoreKws(t,kwIi,5));
+    C.push(scoreKws(t,kwCc,5));
+    O.push(scoreKws(t,kwOo,5));
+    S.push(scoreKws(t,kwSs,5));
+  }
+
+  var validY = years.filter(function(y){ return isFinite(y); });
+  var yMin = validY.length ? Math.min.apply(null,validY) : 0;
+  var yMax = validY.length ? Math.max.apply(null,validY) : 0;
+
+  var Csc  = years.map(function(y){ return isFinite(y)&&yMax>yMin ? ((y-yMin)/(yMax-yMin))*10 : 0; });
+  var Asc  = dois.map(function(d){ return d&&d.toLowerCase()!=='nan'&&d!=='' ? 10 : 0; });
+  var A2sc = abstracts.map(function(a){ var wc=a.trim()?a.trim().split(/\s+/).length:0; return Math.min(10,wc/50); });
+
+  var CRAAP = Csc.map(function(_,i){ return (Csc[i]+R[i]+Asc[i]+A2sc[i]+Pu[i])/5; });
+  var PICO  = P.map(function(_,i){ return P[i]+I[i]+C[i]+O[i]+S[i]; });
+
+  var impMax  = Math.max.apply(null, imp.concat([1]));
+  var urgArr  = years.map(function(y){ return isFinite(y) ? y-yMin : 0; });
+  var urgMax  = Math.max.apply(null, urgArr.concat([1]));
+  var impNorm = imp.map(function(v){ return v/impMax; });
+  var urgNorm = urgArr.map(function(v){ return v/urgMax; });
+
+  gData = {N:N,abstracts:abstracts,years:years,dois:dois,
+           R:R,Pu:Pu,imp:imp,P:P,I:I,C:C,O:O,S:S,
+           Csc:Csc,Asc:Asc,A2sc:A2sc,CRAAP:CRAAP,PICO:PICO,
+           impNorm:impNorm,urgNorm:urgNorm,yMin:yMin,yMax:yMax};
+
+  buildApp(gData);
+  setStatus('Done — ' + N + ' papers analysed across 7 dashboards.');
+  document.getElementById('upload-zone').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+}
+
+function buildApp(d) {
+  var tabsEl  = document.getElementById('tabs');
+  var dashEl  = document.getElementById('dashboards');
+  tabsEl.innerHTML = '';
+  dashEl.innerHTML = '';
+  allCharts = [];
+
+  var defs = [
+    {id:'d1', label:'1 · Eisenhower', fn:buildD1},
+    {id:'d2', label:'2 · CRAAP',      fn:buildD2},
+    {id:'d3', label:'3 · PICOS',      fn:buildD3},
+    {id:'d4', label:'4 · MoSCoW',     fn:buildD4},
+    {id:'d5', label:'5 · Blooms',     fn:buildD5},
+    {id:'d6', label:'6 · SM-2',       fn:buildD6},
+    {id:'d7', label:'7 · SALSA',      fn:buildD7}
+  ];
+
+  for (var i = 0; i < defs.length; i++) {
+    (function(df, idx){
+      var tab = document.createElement('div');
+      tab.className = 'tab' + (idx===0?' active':'');
+      tab.textContent = df.label;
+      tab.onclick = function() {
+        document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+        document.querySelectorAll('.dashboard').forEach(function(t){ t.classList.remove('active'); });
+        tab.classList.add('active');
+        document.getElementById(df.id).classList.add('active');
+      };
+      tabsEl.appendChild(tab);
+
+      var div = document.createElement('div');
+      div.className = 'dashboard' + (idx===0?' active':'');
+      div.id = df.id;
+      dashEl.appendChild(div);
+      df.fn(div, d);
+    })(defs[i], i);
+  }
+}
+
+/* ---- chart helpers ---- */
+function mkWrap(h) { return '<div class="chart-wrap" style="height:' + (h||240) + 'px"><canvas id="__ID__"></canvas></div>'; }
+
+function addCard(grid, title, cid, h) {
+  var c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = '<h3>' + title + '</h3>' + mkWrap(h).replace('__ID__', cid);
+  grid.appendChild(c);
+  return c;
+}
+
+function addGrid(parent) {
+  var g = document.createElement('div');
+  g.className = 'grid';
+  parent.appendChild(g);
+  return g;
+}
+
+function addTitle(parent, txt) {
+  var d = document.createElement('div');
+  d.className = 'dash-title';
+  d.textContent = txt;
+  parent.appendChild(d);
+}
+
+function regChart(ch) { allCharts.push(ch); return ch; }
+
+var axStyle = {
+  ticks:{color:'#8892a4'},
+  grid:{color:'#1e2535'}
+};
+
+function barChart(id, labels, data, colors) {
+  var ctx = document.getElementById(id);
+  if (!ctx) return;
+  return regChart(new Chart(ctx.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: Array.isArray(colors) ? colors : new Array(data.length).fill(colors || CLR[0]),
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:axStyle, y:axStyle}
+    }
+  }));
+}
+
+function histChart(id, values, color, bins) {
+  bins = bins || 10;
+  var mn = Math.min.apply(null,values), mx = Math.max.apply(null,values);
+  var step = (mx - mn || 1) / bins;
+  var labels = [], counts = [];
+  for (var i = 0; i < bins; i++) {
+    var lo = mn + i*step, hi = lo + step;
+    labels.push(lo.toFixed(1));
+    counts.push(values.filter(function(v){ return i===bins-1 ? v>=lo&&v<=hi : v>=lo&&v<hi; }).length);
+  }
+  return barChart(id, labels, counts, color || CLR[0]);
+}
+
+function lineChart(id, labels, data, color) {
+  var ctx = document.getElementById(id);
+  if (!ctx) return;
+  return regChart(new Chart(ctx.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{data:data, borderColor:color||CLR[0], backgroundColor:(color||CLR[0])+'33', fill:true, tension:0.3, pointRadius:3}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:axStyle,y:axStyle}}
+  }));
+}
+
+function scatterChart(id, xArr, yArr, ptColors, xl, yl) {
+  var ctx = document.getElementById(id);
+  if (!ctx) return;
+  var pts = [];
+  var bg = [];
+  for (var i = 0; i < xArr.length; i++) {
+    if (isFinite(xArr[i]) && isFinite(yArr[i])) {
+      pts.push({x:xArr[i], y:yArr[i]});
+      bg.push(Array.isArray(ptColors) ? ptColors[i] : (ptColors||CLR[0]+'99'));
+    }
+  }
+  return regChart(new Chart(ctx.getContext('2d'), {
+    type:'scatter',
+    data:{datasets:[{data:pts, backgroundColor:bg, pointRadius:4}]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{title:{display:!!xl,text:xl||'',color:'#8892a4'}, ticks:{color:'#8892a4'}, grid:{color:'#1e2535'}},
+        y:{title:{display:!!yl,text:yl||'',color:'#8892a4'}, ticks:{color:'#8892a4'}, grid:{color:'#1e2535'}}
+      }
+    }
+  }));
+}
+
+function pieChart(id, labels, data, colors) {
+  var ctx = document.getElementById(id);
+  if (!ctx) return;
+  var fl = [], fd = [], fc = [];
+  for (var i = 0; i < labels.length; i++) {
+    if (data[i] > 0) { fl.push(labels[i]); fd.push(data[i]); fc.push(colors ? colors[i] : CLR[i]); }
+  }
+  if (!fl.length) { fl=['No data']; fd=[1]; fc=['#333']; }
+  return regChart(new Chart(ctx.getContext('2d'), {
+    type:'pie',
+    data:{labels:fl, datasets:[{data:fd, backgroundColor:fc}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{color:'#8892a4',font:{size:10},boxWidth:12}}}}
+  }));
+}
+
+/* ---- Dashboard 1 ---- */
+function buildD1(parent, d) {
+  addTitle(parent, 'Dashboard 1 - Eisenhower Matrix');
+  var quad = d.urgNorm.map(function(u,i){
+    var m = d.impNorm[i];
+    if (u>=.5&&m>=.5) return 0;
+    if (u<.5 &&m>=.5) return 1;
+    if (u>=.5&&m<.5)  return 2;
+    return 3;
+  });
+  var qL   = ['Q1: Do First','Q2: Schedule','Q3: Delegate','Q4: Drop'];
+  var qC   = [0,1,2,3].map(function(q){ return quad.filter(function(x){ return x===q; }).length; });
+  var qCls = ['q1','q2','q3','q4'];
+
+  var qd = document.createElement('div');
+  qd.className = 'quad-grid';
+  for (var qi = 0; qi < 4; qi++) {
+    var qb = document.createElement('div');
+    qb.className = 'quad ' + qCls[qi];
+    qb.innerHTML = '<div class="qn">' + qC[qi] + '</div><div class="ql">' + qL[qi] + '</div>';
+    qd.appendChild(qb);
+  }
+  parent.appendChild(qd);
+
+  var g = addGrid(parent);
+  addCard(g,'Eisenhower Scatter','d1_sc',300);
+  var ptColors = quad.map(function(q){ return ['#4ade8088','#60a5fa88','#fbbf2488','#f8717188'][q]; });
+  scatterChart('d1_sc', d.urgNorm, d.impNorm, ptColors, 'Urgency', 'Importance');
+
+  addCard(g,'Papers per Quadrant','d1_bar');
+  barChart('d1_bar', qL, qC, ['#4ade80','#60a5fa','#fbbf24','#f87171']);
+
+  addCard(g,'Urgency Distribution','d1_urg');
+  histChart('d1_urg', d.urgNorm, CLR[1]);
+
+  addCard(g,'Importance Distribution','d1_imp');
+  histChart('d1_imp', d.impNorm, CLR[2]);
+
+  addCard(g,'Year vs Importance','d1_yi',300);
+  scatterChart('d1_yi', d.years, d.imp, CLR[3]+'99', 'Year', 'Importance');
+
+  var cumQ = qC.map(function(v,i){ return qC.slice(0,i+1).reduce(function(a,b){ return a+b; },0); });
+  addCard(g,'Reading Priority Curve','d1_cum');
+  lineChart('d1_cum', qL, cumQ, CLR[4]);
+}
+
+/* ---- Dashboard 2 ---- */
+function buildD2(parent, d) {
+  addTitle(parent, 'Dashboard 2 - CRAAP Test');
+  var g = addGrid(parent);
+
+  addCard(g,'Overall CRAAP Distribution','d2_hist');
+  histChart('d2_hist', d.CRAAP, CLR[0]);
+
+  addCard(g,'Avg Score per Criterion','d2_avg');
+  var arrs = [d.Csc,d.R,d.Asc,d.A2sc,d.Pu];
+  var avgs = arrs.map(function(a){ return avg(a); });
+  barChart('d2_avg',['Currency','Relevance','Authority','Accuracy','Purpose'], avgs, CLR.slice(0,5));
+
+  addCard(g,'CRAAP Over Time','d2_time',300);
+  scatterChart('d2_time', d.years, d.CRAAP, CLR[2]+'99','Year','CRAAP Score');
+
+  var pc = document.createElement('div');
+  pc.className = 'card';
+  pc.innerHTML = '<h3>Paper Retention Decision</h3><div class="chart-wrap" style="height:260px"><canvas id="d2_pie"></canvas></div>';
+  g.appendChild(pc);
+  pieChart('d2_pie',
+    ['Keep (>7)','Review (4-7)','Discard (<4)'],
+    [d.CRAAP.filter(function(v){return v>7;}).length,
+     d.CRAAP.filter(function(v){return v>=4&&v<=7;}).length,
+     d.CRAAP.filter(function(v){return v<4;}).length],
+    ['#4ade80','#fbbf24','#f87171']);
+
+  addCard(g,'Relevance vs CRAAP','d2_rv',300);
+  scatterChart('d2_rv', d.R, d.CRAAP, CLR[4]+'99','Relevance','CRAAP Total');
+
+  addCard(g,'Currency vs Relevance','d2_cr',300);
+  scatterChart('d2_cr', d.Csc, d.R, CLR[5]+'99','Currency','Relevance');
+}
+
+/* ---- Dashboard 3 ---- */
+function buildD3(parent, d) {
+  addTitle(parent, 'Dashboard 3 - PICO/PICOS Framework');
+  var g = addGrid(parent);
+
+  addCard(g,'Avg PICOS Component','d3_avg');
+  var comp = [d.P,d.I,d.C,d.O,d.S].map(function(a){ return avg(a); });
+  barChart('d3_avg',['Population','Intervention','Comparison','Outcome','Study'], comp, CLR.slice(0,5));
+
+  addCard(g,'PICOS Distribution','d3_hist');
+  histChart('d3_hist', d.PICO, CLR[1]);
+
+  var pp = document.createElement('div');
+  pp.className = 'card';
+  pp.innerHTML = '<h3>Inclusion Decision (>=10)</h3><div class="chart-wrap" style="height:260px"><canvas id="d3_pie"></canvas></div>';
+  g.appendChild(pp);
+  pieChart('d3_pie',['Include','Exclude'],
+    [d.PICO.filter(function(v){return v>=10;}).length,
+     d.PICO.filter(function(v){return v<10;}).length],
+    ['#4ade80','#f87171']);
+
+  addCard(g,'Population vs Outcome','d3_po',300);
+  scatterChart('d3_po', d.P, d.O, CLR[3]+'99','Population','Outcome');
+
+  addCard(g,'Intervention vs Outcome','d3_io',300);
+  scatterChart('d3_io', d.I, d.O, CLR[4]+'99','Intervention','Outcome');
+
+  addCard(g,'PICOS Over Time','d3_time',300);
+  scatterChart('d3_time', d.years, d.PICO, CLR[5]+'99','Year','PICOS Score');
+}
+
+/* ---- Dashboard 4 ---- */
+function buildD4(parent, d) {
+  addTitle(parent, 'Dashboard 4 - MoSCoW Method');
+  var mL = ['Must Read','Should Read','Could Read','Wont Read'];
+  var mColors = ['#4ade80','#60a5fa','#fbbf24','#f87171'];
+
+  var moscow = d.CRAAP.map(function(c,i){
+    var s = c + d.PICO[i]/2;
+    if (s>=12) return 0;
+    if (s>=8)  return 1;
+    if (s>=5)  return 2;
+    return 3;
+  });
+  var mCnt = [0,1,2,3].map(function(m){ return moscow.filter(function(x){ return x===m; }).length; });
+  var g = addGrid(parent);
+
+  addCard(g,'MoSCoW Distribution','d4_bar');
+  barChart('d4_bar', mL, mCnt, mColors);
+
+  var mp = document.createElement('div');
+  mp.className = 'card';
+  mp.innerHTML = '<h3>MoSCoW Proportions</h3><div class="chart-wrap" style="height:260px"><canvas id="d4_pie"></canvas></div>';
+  g.appendChild(mp);
+  pieChart('d4_pie', mL, mCnt, mColors);
+
+  addCard(g,'MoSCoW by Year and Quality','d4_sc',300);
+  var mcol = moscow.map(function(m){ return mColors[m]+'99'; });
+  scatterChart('d4_sc', d.years, d.CRAAP, mcol,'Year','CRAAP');
+
+  addCard(g,'Cumulative Reading Load','d4_cum');
+  var cumM = mCnt.map(function(v,i){ return mCnt.slice(0,i+1).reduce(function(a,b){ return a+b; },0); });
+  barChart('d4_cum', mL, cumM, CLR[2]);
+
+  addCard(g,'PICOS vs CRAAP','d4_pc',300);
+  scatterChart('d4_pc', d.PICO, d.CRAAP, CLR[6]+'99','PICOS','CRAAP');
+
+  var sc = document.createElement('div');
+  sc.className = 'card';
+  sc.innerHTML = '<h3>Summary Stats</h3><div class="stat-grid">' +
+    mL.map(function(l,i){ return '<div class="stat"><div class="val" style="color:'+mColors[i]+'">'+mCnt[i]+'</div><div class="lbl">'+l+'</div></div>'; }).join('') +
+    '</div>';
+  g.appendChild(sc);
+}
+
+/* ---- Dashboard 5 ---- */
+function buildD5(parent, d) {
+  addTitle(parent, 'Dashboard 5 - Bloom Taxonomy');
+  var bloomKW = [
+    ['define','describe','list','identify','recall','name'],
+    ['explain','summarize','classify','interpret','discuss'],
+    ['apply','demonstrate','implement','solve','calculate'],
+    ['analyze','compare','differentiate','examine'],
+    ['evaluate','judge','justify','critique','assess'],
+    ['design','create','construct','propose','develop']
+  ];
+  var bLab = ['Remember','Understand','Apply','Analyze','Evaluate','Create'];
+
+  var bScr = d.abstracts.map(function(ab){
+    var t = ab.toLowerCase();
+    return bloomKW.map(function(kws){
+      return kws.reduce(function(s,k){ return s+kwCount(t,k); },0);
+    });
+  });
+  var bLvl = bScr.map(function(row){
+    var mx = Math.max.apply(null,row);
+    return row.indexOf(mx);
+  });
+  var bCnt = bLab.map(function(_,i){ return bLvl.filter(function(x){ return x===i; }).length; });
+  var bAvg = bLab.map(function(_,i){ return avg(bScr.map(function(r){ return r[i]; })); });
+  var g = addGrid(parent);
+
+  addCard(g,'Bloom Level Distribution','d5_bar');
+  barChart('d5_bar', bLab, bCnt, CLR.slice(0,6));
+
+  var bp = document.createElement('div');
+  bp.className = 'card';
+  bp.innerHTML = '<h3>Bloom Proportions</h3><div class="chart-wrap" style="height:260px"><canvas id="d5_pie"></canvas></div>';
+  g.appendChild(bp);
+  pieChart('d5_pie', bLab, bCnt, CLR.slice(0,6));
+
+  addCard(g,'Avg Keyword Score per Level','d5_avg');
+  barChart('d5_avg', bLab, bAvg, CLR.slice(0,6));
+
+  addCard(g,'Bloom Level Over Time','d5_time',300);
+  scatterChart('d5_time', d.years, bLvl.map(function(v){ return v+1; }), CLR[3]+'99','Year','Bloom Level');
+
+  addCard(g,'Learning Depth Accumulation','d5_cum');
+  var sorted = bLvl.slice().sort(function(a,b){ return a-b; });
+  var cumB = sorted.map(function(v,i){ return sorted.slice(0,i+1).reduce(function(a,b){ return a+b; },0); });
+  lineChart('d5_cum', sorted.map(function(_,i){ return i+1; }), cumB, CLR[4]);
+
+  var domIdx = bCnt.indexOf(Math.max.apply(null,bCnt));
+  var sc = document.createElement('div');
+  sc.className = 'card';
+  sc.innerHTML = '<h3>Top Dominant Level</h3><div style="text-align:center;padding:24px">' +
+    '<div style="font-size:3rem">&#x1F9E0;</div>' +
+    '<div style="font-size:1.4rem;font-weight:700;color:#7eb8f7;margin-top:8px">' + bLab[domIdx] + '</div>' +
+    '<div style="color:#8892a4;font-size:.85rem;margin-top:4px">' + bCnt[domIdx] + ' papers (' + (100*bCnt[domIdx]/d.N).toFixed(1) + '%)</div>' +
+    '</div>';
+  g.appendChild(sc);
+}
+
+/* ---- Dashboard 6 ---- */
+function buildD6(parent, d) {
+  addTitle(parent, 'Dashboard 6 - Spaced Repetition SM-2');
+  var EF = [], intervals = [];
+  for (var i = 0; i < d.N; i++) {
+    var q = Math.min(5, Math.max(0, Math.round(d.CRAAP[i])));
+    var ef = Math.max(1.3, 2.5 + 0.1 - (5-q)*(0.08+(5-q)*0.02));
+    var iv = q >= 3 ? 6 : 1;
+    EF.push(ef);
+    intervals.push(iv);
+  }
+  var g = addGrid(parent);
+
+  addCard(g,'SM-2 Interval Distribution','d6_ivh');
+  histChart('d6_ivh', intervals, CLR[0]);
+
+  addCard(g,'Ease Factor Distribution','d6_efh');
+  histChart('d6_efh', EF, CLR[1]);
+
+  addCard(g,'Quality vs Review Interval','d6_qiv',300);
+  scatterChart('d6_qiv', d.CRAAP, intervals, CLR[2]+'99','CRAAP Score','Interval (days)');
+
+  addCard(g,'Review Schedule Buckets','d6_bkt');
+  barChart('d6_bkt',['Today','This Week','This Month','Later'],
+    [intervals.filter(function(v){return v===1;}).length,
+     intervals.filter(function(v){return v>=2&&v<=7;}).length,
+     intervals.filter(function(v){return v>=8&&v<=30;}).length,
+     intervals.filter(function(v){return v>30;}).length],
+    CLR.slice(0,4));
+
+  addCard(g,'Year vs Ease Factor','d6_yef',300);
+  scatterChart('d6_yef', d.years, EF, CLR[4]+'99','Year','Ease Factor');
+
+  addCard(g,'Sorted Review Schedule','d6_sort');
+  var si = intervals.slice().sort(function(a,b){ return a-b; });
+  lineChart('d6_sort', si.map(function(_,i){ return i+1; }), si, CLR[5]);
+}
+
+/* ---- Dashboard 7 ---- */
+function buildD7(parent, d) {
+  addTitle(parent, 'Dashboard 7 - SALSA Framework');
+  var sKW = [
+    ['search','database','scopus','pubmed','query','literature'],
+    ['quality','appraise','evaluate','assess','bias','validity'],
+    ['analyze','extract','categorize','classify','code','theme'],
+    ['synthesize','integrate','combine','narrative','meta','aggregate'],
+    ['result','finding','conclusion','implication','evidence','significant']
+  ];
+  var sLab = ['Search','Appraisal','Lysis','Synthesis','Analysis'];
+
+  var sScr = d.abstracts.map(function(ab){
+    var t = ab.toLowerCase();
+    return sKW.map(function(kws){
+      return kws.reduce(function(s,k){ return s+kwCount(t,k); },0);
+    });
+  });
+  var sStg = sScr.map(function(row){
+    var mx = Math.max.apply(null,row);
+    return row.indexOf(mx);
+  });
+  var sCnt = sLab.map(function(_,i){ return sStg.filter(function(x){ return x===i; }).length; });
+  var sAvg = sLab.map(function(_,i){ return avg(sScr.map(function(r){ return r[i]; })); });
+  var synthScores = sScr.map(function(r){ return r[3]; });
+  var g = addGrid(parent);
+
+  addCard(g,'SALSA Stage Distribution','d7_bar');
+  barChart('d7_bar', sLab, sCnt, CLR.slice(0,5));
+
+  var sp = document.createElement('div');
+  sp.className = 'card';
+  sp.innerHTML = '<h3>SALSA Proportions</h3><div class="chart-wrap" style="height:260px"><canvas id="d7_pie"></canvas></div>';
+  g.appendChild(sp);
+  pieChart('d7_pie', sLab, sCnt, CLR.slice(0,5));
+
+  addCard(g,'Avg Score per SALSA Stage','d7_avg');
+  barChart('d7_avg', sLab, sAvg, CLR.slice(0,5));
+
+  addCard(g,'SALSA Stage Over Time','d7_time',300);
+  scatterChart('d7_time', d.years, sStg.map(function(v){ return v+1; }), CLR[2]+'99','Year','SALSA Stage');
+
+  addCard(g,'Quality vs Synthesis Depth','d7_qsd',300);
+  scatterChart('d7_qsd', d.CRAAP, synthScores, CLR[3]+'99','CRAAP Score','Synthesis Score');
+
+  var sc = document.createElement('div');
+  sc.className = 'card';
+  sc.innerHTML = '<h3>Stage Summary</h3><div class="stat-grid">' +
+    sLab.map(function(l,i){ return '<div class="stat"><div class="val" style="color:'+CLR[i]+'">'+sCnt[i]+'</div><div class="lbl">'+l+'</div></div>'; }).join('') +
+    '</div>';
+  g.appendChild(sc);
+}
+
+function exportAll() {
+  for (var i = 0; i < allCharts.length; i++) {
+    var a = document.createElement('a');
+    a.href = allCharts[i].toBase64Image();
+    a.download = 'chart_' + (i+1) + '.png';
+    a.click();
+  }
+}
+</script>
+</body>
+</html>
