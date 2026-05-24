@@ -33,7 +33,6 @@ header{background:linear-gradient(135deg,#0d1220,#1a2540);padding:20px 32px;bord
 .card{background:#141824;border:1px solid #2e3650;border-radius:12px;padding:20px}
 .card h3{font-size:.82rem;font-weight:600;color:#8892a4;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
 .chart-wrap{position:relative;height:240px}
-.tall-wrap{position:relative;height:300px}
 .pie-wrap{position:relative;height:260px}
 .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
 .stat{background:#1a1f2e;border-radius:8px;padding:12px;text-align:center}
@@ -47,30 +46,46 @@ header{background:linear-gradient(135deg,#0d1220,#1a2540);padding:20px 32px;bord
 .q2{background:#1a2a3a;color:#60a5fa}
 .q3{background:#3a3a1a;color:#fbbf24}
 .q4{background:#3a1a1a;color:#f87171}
+/* Description panel */
+.desc-panel{margin-top:32px;background:#0d1220;border:1px solid #2e3650;border-radius:14px;padding:28px 32px}
+.desc-panel .dp-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.desc-panel .dp-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.desc-panel .dp-title{font-size:1rem;font-weight:700;color:#7eb8f7}
+.desc-panel .dp-subtitle{font-size:.78rem;color:#8892a4;margin-top:2px}
+.desc-panel .dp-body{font-size:.85rem;color:#b0bec5;line-height:1.75;margin-bottom:20px}
+.desc-panel .dp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.dp-card{background:#141824;border:1px solid #2e3650;border-radius:10px;padding:14px 16px}
+.dp-card .dc-tag{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.dp-card .dc-name{font-size:.88rem;font-weight:700;color:#e0e0e0;margin-bottom:4px}
+.dp-card .dc-desc{font-size:.78rem;color:#8892a4;line-height:1.55}
+.tag-urgent{background:#4ade2022;color:#4ade80;border:1px solid #4ade8044}
+.tag-quality{background:#7eb8f722;color:#7eb8f7;border:1px solid #7eb8f744}
+.tag-scope{background:#a78bfa22;color:#a78bfa;border:1px solid #a78bfa44}
+.tag-priority{background:#fbbf2422;color:#fbbf24;border:1px solid #fbbf2444}
+.tag-depth{background:#f472b622;color:#f472b6;border:1px solid #f472b644}
+.tag-schedule{background:#34d39922;color:#34d399;border:1px solid #34d39944}
+.tag-process{background:#fb923c22;color:#fb923c;border:1px solid #fb923c44}
+.dp-divider{border:none;border-top:1px solid #2e3650;margin:18px 0}
+.dp-insight{background:#1a2a1a;border-left:3px solid #4ade80;border-radius:0 8px 8px 0;padding:12px 16px;font-size:.82rem;color:#a7f3d0;line-height:1.6}
+.dp-insight strong{color:#4ade80}
 #export-btn{margin-top:16px;padding:10px 24px;background:#7eb8f7;color:#0f1117;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.9rem}
+#export-btn:hover{background:#add4ff}
 </style>
 </head>
 <body>
 <header>
   <div class="logo-wrap">
     <svg width="54" height="54" viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">
-      <!-- Outer ring -->
       <circle cx="27" cy="27" r="25" fill="none" stroke="#2e3650" stroke-width="2"/>
-      <!-- Structure / bridge silhouette -->
-      <polyline points="6,38 14,22 20,30 27,14 34,30 40,22 48,38"
-                fill="none" stroke="#7eb8f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-      <!-- Sensor pulse rings -->
+      <polyline points="6,38 14,22 20,30 27,14 34,30 40,22 48,38" fill="none" stroke="#7eb8f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="27" cy="14" r="3.2" fill="#4ade80"/>
       <circle cx="27" cy="14" r="6"   fill="none" stroke="#4ade80" stroke-width="1.2" opacity=".55"/>
       <circle cx="27" cy="14" r="9"   fill="none" stroke="#4ade80" stroke-width=".7"  opacity=".25"/>
-      <!-- Node dots -->
       <circle cx="14" cy="22" r="2.2" fill="#7eb8f7"/>
       <circle cx="20" cy="30" r="2.2" fill="#7eb8f7"/>
       <circle cx="34" cy="30" r="2.2" fill="#7eb8f7"/>
       <circle cx="40" cy="22" r="2.2" fill="#7eb8f7"/>
-      <!-- Nexus centre dot -->
       <circle cx="27" cy="27" r="2.5" fill="#f472b6"/>
-      <!-- Connector lines to centre -->
       <line x1="20" y1="30" x2="27" y2="27" stroke="#f472b688" stroke-width="1"/>
       <line x1="34" y1="30" x2="27" y2="27" stroke="#f472b688" stroke-width="1"/>
     </svg>
@@ -80,6 +95,7 @@ header{background:linear-gradient(135deg,#0d1220,#1a2540);padding:20px 32px;bord
     <p>Structural Health Monitoring — Literature Review Categorization Dashboards</p>
   </div>
 </header>
+
 <div id="upload-zone" onclick="document.getElementById('file-input').click()">
   <p style="font-size:2rem;margin-bottom:8px">📂</p>
   <p><strong>Click to upload</strong> or drag and drop your Excel file</p>
@@ -87,6 +103,7 @@ header{background:linear-gradient(135deg,#0d1220,#1a2540);padding:20px 32px;bord
 </div>
 <input type="file" id="file-input" accept=".xlsx,.xls,.csv"/>
 <div id="status"></div>
+
 <div id="app">
   <div class="tabs" id="tabs"></div>
   <div id="dashboards"></div>
@@ -171,7 +188,7 @@ function processData(raw) {
   var kwOo   = ['damage','detection','monitoring','assessment','classification','prediction'];
   var kwSs   = ['experimental','numerical','simulation','field','laboratory','case study'];
 
-  var R=[], Pu=[], imp=[], P=[], I=[], C=[], O=[], S=[];
+  var R=[],Pu=[],imp=[],P=[],I=[],C=[],O=[],S=[];
   for (var i = 0; i < N; i++) {
     var t = abstracts[i].toLowerCase();
     R.push(scoreKws(t,kwRel,10));
@@ -213,8 +230,8 @@ function processData(raw) {
 }
 
 function buildApp(d) {
-  var tabsEl  = document.getElementById('tabs');
-  var dashEl  = document.getElementById('dashboards');
+  var tabsEl = document.getElementById('tabs');
+  var dashEl = document.getElementById('dashboards');
   tabsEl.innerHTML = '';
   dashEl.innerHTML = '';
   allCharts = [];
@@ -241,7 +258,6 @@ function buildApp(d) {
         document.getElementById(df.id).classList.add('active');
       };
       tabsEl.appendChild(tab);
-
       var div = document.createElement('div');
       div.className = 'dashboard' + (idx===0?' active':'');
       div.id = df.id;
@@ -252,15 +268,7 @@ function buildApp(d) {
 }
 
 /* ---- chart helpers ---- */
-function mkWrap(h) { return '<div class="chart-wrap" style="height:' + (h||240) + 'px"><canvas id="__ID__"></canvas></div>'; }
-
-function addCard(grid, title, cid, h) {
-  var c = document.createElement('div');
-  c.className = 'card';
-  c.innerHTML = '<h3>' + title + '</h3>' + mkWrap(h).replace('__ID__', cid);
-  grid.appendChild(c);
-  return c;
-}
+var axStyle = { ticks:{color:'#8892a4'}, grid:{color:'#1e2535'} };
 
 function addGrid(parent) {
   var g = document.createElement('div');
@@ -276,56 +284,53 @@ function addTitle(parent, txt) {
   parent.appendChild(d);
 }
 
-function regChart(ch) { allCharts.push(ch); return ch; }
+function addCard(grid, title, cid, h) {
+  var c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = '<h3>' + title + '</h3><div class="chart-wrap" style="height:' + (h||240) + 'px"><canvas id="' + cid + '"></canvas></div>';
+  grid.appendChild(c);
+  return c;
+}
 
-var axStyle = {
-  ticks:{color:'#8892a4'},
-  grid:{color:'#1e2535'}
-};
+function addPieCard(grid, title, cid) {
+  var c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = '<h3>' + title + '</h3><div class="chart-wrap" style="height:260px"><canvas id="' + cid + '"></canvas></div>';
+  grid.appendChild(c);
+  return c;
+}
+
+function regChart(ch) { allCharts.push(ch); return ch; }
 
 function barChart(id, labels, data, colors) {
   var ctx = document.getElementById(id);
   if (!ctx) return;
   return regChart(new Chart(ctx.getContext('2d'), {
-    type: 'bar',
-    data: {
-      labels: labels,
-      datasets: [{
-        data: data,
-        backgroundColor: Array.isArray(colors) ? colors : new Array(data.length).fill(colors || CLR[0]),
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:false}},
-      scales:{x:axStyle, y:axStyle}
-    }
+    type:'bar',
+    data:{labels:labels,datasets:[{data:data,backgroundColor:Array.isArray(colors)?colors:new Array(data.length).fill(colors||CLR[0]),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:axStyle,y:axStyle}}
   }));
 }
 
 function histChart(id, values, color, bins) {
   bins = bins || 10;
   var mn = Math.min.apply(null,values), mx = Math.max.apply(null,values);
-  var step = (mx - mn || 1) / bins;
-  var labels = [], counts = [];
-  for (var i = 0; i < bins; i++) {
-    var lo = mn + i*step, hi = lo + step;
+  var step = (mx-mn||1)/bins;
+  var labels=[], counts=[];
+  for (var i=0;i<bins;i++) {
+    var lo=mn+i*step, hi=lo+step;
     labels.push(lo.toFixed(1));
-    counts.push(values.filter(function(v){ return i===bins-1 ? v>=lo&&v<=hi : v>=lo&&v<hi; }).length);
+    counts.push(values.filter(function(v){ return i===bins-1?v>=lo&&v<=hi:v>=lo&&v<hi; }).length);
   }
-  return barChart(id, labels, counts, color || CLR[0]);
+  return barChart(id, labels, counts, color||CLR[0]);
 }
 
 function lineChart(id, labels, data, color) {
   var ctx = document.getElementById(id);
   if (!ctx) return;
   return regChart(new Chart(ctx.getContext('2d'), {
-    type: 'line',
-    data: {
-      labels: labels,
-      datasets: [{data:data, borderColor:color||CLR[0], backgroundColor:(color||CLR[0])+'33', fill:true, tension:0.3, pointRadius:3}]
-    },
+    type:'line',
+    data:{labels:labels,datasets:[{data:data,borderColor:color||CLR[0],backgroundColor:(color||CLR[0])+'33',fill:true,tension:0.3,pointRadius:3}]},
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:axStyle,y:axStyle}}
   }));
 }
@@ -333,203 +338,269 @@ function lineChart(id, labels, data, color) {
 function scatterChart(id, xArr, yArr, ptColors, xl, yl) {
   var ctx = document.getElementById(id);
   if (!ctx) return;
-  var pts = [];
-  var bg = [];
-  for (var i = 0; i < xArr.length; i++) {
-    if (isFinite(xArr[i]) && isFinite(yArr[i])) {
-      pts.push({x:xArr[i], y:yArr[i]});
-      bg.push(Array.isArray(ptColors) ? ptColors[i] : (ptColors||CLR[0]+'99'));
+  var pts=[], bg=[];
+  for (var i=0;i<xArr.length;i++) {
+    if (isFinite(xArr[i])&&isFinite(yArr[i])) {
+      pts.push({x:xArr[i],y:yArr[i]});
+      bg.push(Array.isArray(ptColors)?ptColors[i]:(ptColors||CLR[0]+'99'));
     }
   }
   return regChart(new Chart(ctx.getContext('2d'), {
     type:'scatter',
-    data:{datasets:[{data:pts, backgroundColor:bg, pointRadius:4}]},
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{legend:{display:false}},
+    data:{datasets:[{data:pts,backgroundColor:bg,pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
       scales:{
-        x:{title:{display:!!xl,text:xl||'',color:'#8892a4'}, ticks:{color:'#8892a4'}, grid:{color:'#1e2535'}},
-        y:{title:{display:!!yl,text:yl||'',color:'#8892a4'}, ticks:{color:'#8892a4'}, grid:{color:'#1e2535'}}
-      }
-    }
+        x:{title:{display:!!xl,text:xl||'',color:'#8892a4'},ticks:{color:'#8892a4'},grid:{color:'#1e2535'}},
+        y:{title:{display:!!yl,text:yl||'',color:'#8892a4'},ticks:{color:'#8892a4'},grid:{color:'#1e2535'}}
+      }}
   }));
 }
 
 function pieChart(id, labels, data, colors) {
   var ctx = document.getElementById(id);
   if (!ctx) return;
-  var fl = [], fd = [], fc = [];
-  for (var i = 0; i < labels.length; i++) {
-    if (data[i] > 0) { fl.push(labels[i]); fd.push(data[i]); fc.push(colors ? colors[i] : CLR[i]); }
+  var fl=[],fd=[],fc=[];
+  for (var i=0;i<labels.length;i++) {
+    if (data[i]>0){fl.push(labels[i]);fd.push(data[i]);fc.push(colors?colors[i]:CLR[i]);}
   }
-  if (!fl.length) { fl=['No data']; fd=[1]; fc=['#333']; }
+  if (!fl.length){fl=['No data'];fd=[1];fc=['#333'];}
   return regChart(new Chart(ctx.getContext('2d'), {
     type:'pie',
-    data:{labels:fl, datasets:[{data:fd, backgroundColor:fc}]},
+    data:{labels:fl,datasets:[{data:fd,backgroundColor:fc}]},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{position:'bottom',labels:{color:'#8892a4',font:{size:10},boxWidth:12}}}}
   }));
 }
 
-/* ---- Dashboard 1 ---- */
+/* ---- description panel builder ---- */
+function addDescPanel(parent, cfg) {
+  var panel = document.createElement('div');
+  panel.className = 'desc-panel';
+
+  var cards = cfg.cards.map(function(c){
+    return '<div class="dp-card"><span class="dc-tag ' + c.tag + '">' + c.tagLabel + '</span><div class="dc-name">' + c.name + '</div><div class="dc-desc">' + c.desc + '</div></div>';
+  }).join('');
+
+  panel.innerHTML =
+    '<div class="dp-header">' +
+      '<div class="dp-icon" style="background:' + cfg.iconBg + '">' + cfg.icon + '</div>' +
+      '<div><div class="dp-title">' + cfg.title + '</div><div class="dp-subtitle">' + cfg.subtitle + '</div></div>' +
+    '</div>' +
+    '<div class="dp-body">' + cfg.body + '</div>' +
+    '<div class="dp-cards">' + cards + '</div>' +
+    '<hr class="dp-divider"/>' +
+    '<div class="dp-insight"><strong>Industrial Insight: </strong>' + cfg.insight + '</div>';
+
+  parent.appendChild(panel);
+}
+
+/* ===== Dashboard 1 ===== */
 function buildD1(parent, d) {
   addTitle(parent, 'Dashboard 1 - Eisenhower Matrix');
   var quad = d.urgNorm.map(function(u,i){
-    var m = d.impNorm[i];
-    if (u>=.5&&m>=.5) return 0;
-    if (u<.5 &&m>=.5) return 1;
-    if (u>=.5&&m<.5)  return 2;
-    return 3;
+    var m=d.impNorm[i];
+    if(u>=.5&&m>=.5)return 0; if(u<.5&&m>=.5)return 1;
+    if(u>=.5&&m<.5)return 2;  return 3;
   });
-  var qL   = ['Q1: Do First','Q2: Schedule','Q3: Delegate','Q4: Drop'];
-  var qC   = [0,1,2,3].map(function(q){ return quad.filter(function(x){ return x===q; }).length; });
-  var qCls = ['q1','q2','q3','q4'];
+  var qL  = ['Q1: Do First','Q2: Schedule','Q3: Delegate','Q4: Drop'];
+  var qC  = [0,1,2,3].map(function(q){ return quad.filter(function(x){return x===q;}).length; });
+  var qCls= ['q1','q2','q3','q4'];
 
   var qd = document.createElement('div');
   qd.className = 'quad-grid';
-  for (var qi = 0; qi < 4; qi++) {
-    var qb = document.createElement('div');
-    qb.className = 'quad ' + qCls[qi];
-    qb.innerHTML = '<div class="qn">' + qC[qi] + '</div><div class="ql">' + qL[qi] + '</div>';
+  for (var qi=0;qi<4;qi++){
+    var qb=document.createElement('div');
+    qb.className='quad '+qCls[qi];
+    qb.innerHTML='<div class="qn">'+qC[qi]+'</div><div class="ql">'+qL[qi]+'</div>';
     qd.appendChild(qb);
   }
   parent.appendChild(qd);
 
   var g = addGrid(parent);
   addCard(g,'Eisenhower Scatter','d1_sc',300);
-  var ptColors = quad.map(function(q){ return ['#4ade8088','#60a5fa88','#fbbf2488','#f8717188'][q]; });
-  scatterChart('d1_sc', d.urgNorm, d.impNorm, ptColors, 'Urgency', 'Importance');
+  var ptColors=quad.map(function(q){return['#4ade8088','#60a5fa88','#fbbf2488','#f8717188'][q];});
+  scatterChart('d1_sc',d.urgNorm,d.impNorm,ptColors,'Urgency','Importance');
 
   addCard(g,'Papers per Quadrant','d1_bar');
-  barChart('d1_bar', qL, qC, ['#4ade80','#60a5fa','#fbbf24','#f87171']);
+  barChart('d1_bar',qL,qC,['#4ade80','#60a5fa','#fbbf24','#f87171']);
 
   addCard(g,'Urgency Distribution','d1_urg');
-  histChart('d1_urg', d.urgNorm, CLR[1]);
+  histChart('d1_urg',d.urgNorm,CLR[1]);
 
   addCard(g,'Importance Distribution','d1_imp');
-  histChart('d1_imp', d.impNorm, CLR[2]);
+  histChart('d1_imp',d.impNorm,CLR[2]);
 
   addCard(g,'Year vs Importance','d1_yi',300);
-  scatterChart('d1_yi', d.years, d.imp, CLR[3]+'99', 'Year', 'Importance');
+  scatterChart('d1_yi',d.years,d.imp,CLR[3]+'99','Year','Importance');
 
-  var cumQ = qC.map(function(v,i){ return qC.slice(0,i+1).reduce(function(a,b){ return a+b; },0); });
+  var cumQ=qC.map(function(v,i){return qC.slice(0,i+1).reduce(function(a,b){return a+b;},0);});
   addCard(g,'Reading Priority Curve','d1_cum');
-  lineChart('d1_cum', qL, cumQ, CLR[4]);
+  lineChart('d1_cum',qL,cumQ,CLR[4]);
+
+  addDescPanel(parent, {
+    icon:'⚡', iconBg:'#1a3a2a',
+    title:'Eisenhower Matrix — Triage Logic for SHM Literature',
+    subtitle:'Time-critical decision framework adapted for structural monitoring research pipelines',
+    body:'In industrial SHM deployments — bridges, offshore platforms, wind turbines, nuclear facilities — engineering teams cannot afford to spend equal time on every paper. The Eisenhower Matrix separates the corpus into four actionable quadrants using two independent signals: <strong>Urgency</strong> (how recently the paper was published, reflecting technological relevance) and <strong>Importance</strong> (density of high-value SHM keywords such as "novel", "benchmark", "critical", and "proposed"). Papers landing in Q1 represent active research fronts with direct applicability to current field deployments. Q2 papers describe foundational methodologies worth scheduling for deep review during design phases. Q3 captures recent but lower-impact studies that may be delegated to junior engineers or students. Q4 flags dated or tangential literature that can be safely deprioritised without compromising technical decision quality.',
+    insight:'For a structural assessment project with a 6-week literature sprint, focus all senior engineering hours exclusively on Q1 papers first. Assign Q2 to mid-level analysts for methodology extraction. Use Q3 as background reading for graduate students building state-of-the-art summaries. Formally exclude Q4 from the reference list to keep the technical report lean and defensible.',
+    cards:[
+      {tag:'tag-urgent',tagLabel:'Q1 — Do First',name:'Eisenhower Scatter Plot',desc:'Each dot is a paper plotted by urgency (recency) vs importance (keyword density). Clusters in Q1 identify the core active research front that directly informs technology selection decisions.'},
+      {tag:'tag-urgent',tagLabel:'Triage',name:'Papers per Quadrant',desc:'Bar count per quadrant gives the immediate workload picture. A heavily populated Q4 signals an over-broad search strategy that should be tightened before the next database query.'},
+      {tag:'tag-quality',tagLabel:'Distribution',name:'Urgency Distribution',desc:'Histogram of publication recency scores. A right-skewed distribution confirms the field is actively publishing; a flat distribution suggests a mature or stagnant research area.'},
+      {tag:'tag-quality',tagLabel:'Distribution',name:'Importance Distribution',desc:'Histogram of keyword-importance scores. Bimodal shapes often indicate two distinct research communities (e.g. sensor hardware vs signal processing algorithms) requiring separate review tracks.'},
+      {tag:'tag-depth',tagLabel:'Trend',name:'Year vs Importance',desc:'Scatter of publication year against importance score reveals whether high-impact work is recent or historical. Upward trends confirm accelerating innovation — a green flag for technology adoption.'},
+      {tag:'tag-priority',tagLabel:'Curve',name:'Reading Priority Curve',desc:'Cumulative papers by quadrant. The slope from Q1 to Q2 shows the marginal return on reading time — a steep drop indicates the top tier is small and well-defined.'}
+    ]
+  });
 }
 
-/* ---- Dashboard 2 ---- */
+/* ===== Dashboard 2 ===== */
 function buildD2(parent, d) {
   addTitle(parent, 'Dashboard 2 - CRAAP Test');
   var g = addGrid(parent);
 
   addCard(g,'Overall CRAAP Distribution','d2_hist');
-  histChart('d2_hist', d.CRAAP, CLR[0]);
+  histChart('d2_hist',d.CRAAP,CLR[0]);
 
   addCard(g,'Avg Score per Criterion','d2_avg');
-  var arrs = [d.Csc,d.R,d.Asc,d.A2sc,d.Pu];
-  var avgs = arrs.map(function(a){ return avg(a); });
-  barChart('d2_avg',['Currency','Relevance','Authority','Accuracy','Purpose'], avgs, CLR.slice(0,5));
+  var avgs=[d.Csc,d.R,d.Asc,d.A2sc,d.Pu].map(function(a){return avg(a);});
+  barChart('d2_avg',['Currency','Relevance','Authority','Accuracy','Purpose'],avgs,CLR.slice(0,5));
 
   addCard(g,'CRAAP Over Time','d2_time',300);
-  scatterChart('d2_time', d.years, d.CRAAP, CLR[2]+'99','Year','CRAAP Score');
+  scatterChart('d2_time',d.years,d.CRAAP,CLR[2]+'99','Year','CRAAP Score');
 
-  var pc = document.createElement('div');
-  pc.className = 'card';
-  pc.innerHTML = '<h3>Paper Retention Decision</h3><div class="chart-wrap" style="height:260px"><canvas id="d2_pie"></canvas></div>';
-  g.appendChild(pc);
-  pieChart('d2_pie',
-    ['Keep (>7)','Review (4-7)','Discard (<4)'],
+  addPieCard(g,'Paper Retention Decision','d2_pie');
+  pieChart('d2_pie',['Keep (>7)','Review (4-7)','Discard (<4)'],
     [d.CRAAP.filter(function(v){return v>7;}).length,
      d.CRAAP.filter(function(v){return v>=4&&v<=7;}).length,
      d.CRAAP.filter(function(v){return v<4;}).length],
     ['#4ade80','#fbbf24','#f87171']);
 
   addCard(g,'Relevance vs CRAAP','d2_rv',300);
-  scatterChart('d2_rv', d.R, d.CRAAP, CLR[4]+'99','Relevance','CRAAP Total');
+  scatterChart('d2_rv',d.R,d.CRAAP,CLR[4]+'99','Relevance','CRAAP Total');
 
   addCard(g,'Currency vs Relevance','d2_cr',300);
-  scatterChart('d2_cr', d.Csc, d.R, CLR[5]+'99','Currency','Relevance');
+  scatterChart('d2_cr',d.Csc,d.R,CLR[5]+'99','Currency','Relevance');
+
+  addDescPanel(parent, {
+    icon:'🔬', iconBg:'#1a2a3a',
+    title:'CRAAP Test — Source Credibility Scoring for Engineering Evidence',
+    subtitle:'Five-criterion quality gate ensuring only traceable, peer-reviewed evidence enters the technical baseline',
+    body:'Industrial SHM projects — from dam safety monitoring to aerospace fatigue tracking — must justify every technology choice with auditable evidence. Regulators, clients, and certification bodies demand that referenced literature meets minimum quality thresholds. The CRAAP test operationalises this by scoring each paper across five axes: <strong>Currency</strong> (recency normalised to the dataset range), <strong>Relevance</strong> (domain keyword match depth), <strong>Authority</strong> (DOI-verified peer review), <strong>Accuracy</strong> (abstract word count as a proxy for content depth), and <strong>Purpose</strong> (methodological vocabulary density). Papers scoring above 7 are cleared for direct citation in engineering reports and tender documents. The 4–7 band requires human validation before citation. Papers below 4 are excluded from the evidence base entirely, preventing grey literature or conference abstracts from contaminating structural integrity arguments.',
+    insight:'When preparing a RAMS (Reliability, Availability, Maintainability, Safety) report or a technology readiness level (TRL) assessment, restrict your citation pool to CRAAP > 7 papers only. For ISO 13374 or EN 13306 compliance, the Authority criterion (DOI present) is non-negotiable — any paper lacking a DOI should be treated as unverified until the original publication is confirmed.',
+    cards:[
+      {tag:'tag-quality',tagLabel:'Gate',name:'CRAAP Distribution',desc:'Overall score histogram. A distribution peaked above 7 signals a high-quality search strategy. A long left tail warns that the database query was too broad and should be refined.'},
+      {tag:'tag-quality',tagLabel:'Criteria',name:'Avg Score per Criterion',desc:'Radar-equivalent bar chart exposing which quality dimension is weakest across the corpus. Low Authority scores indicate many non-peer-reviewed sources — a major risk in regulatory submissions.'},
+      {tag:'tag-depth',tagLabel:'Trend',name:'CRAAP Over Time',desc:'Quality evolution over publication years. A rising trend confirms that the field is maturing and producing more rigorous work. Dips in recent years may flag predatory journals entering the domain.'},
+      {tag:'tag-priority',tagLabel:'Decision',name:'Paper Retention Decision',desc:'Pie chart of the three-tier retention gate. The Keep/Review/Discard ratio directly determines the size of the final technical bibliography and the manual review effort required.'},
+      {tag:'tag-scope',tagLabel:'Correlation',name:'Relevance vs CRAAP',desc:'Scatter revealing whether high-relevance papers are also high-quality. Outliers with high relevance but low CRAAP are prime candidates for manual rescue — check if they are conference papers that have since been published in journals.'},
+      {tag:'tag-schedule',tagLabel:'Correlation',name:'Currency vs Relevance',desc:'Identifies the dangerous quadrant: old but highly relevant papers. These are foundational references that must be supplemented with recent citing literature to demonstrate awareness of methodological evolution.'}
+    ]
+  });
 }
 
-/* ---- Dashboard 3 ---- */
+/* ===== Dashboard 3 ===== */
 function buildD3(parent, d) {
   addTitle(parent, 'Dashboard 3 - PICO/PICOS Framework');
   var g = addGrid(parent);
 
   addCard(g,'Avg PICOS Component','d3_avg');
-  var comp = [d.P,d.I,d.C,d.O,d.S].map(function(a){ return avg(a); });
-  barChart('d3_avg',['Population','Intervention','Comparison','Outcome','Study'], comp, CLR.slice(0,5));
+  var comp=[d.P,d.I,d.C,d.O,d.S].map(function(a){return avg(a);});
+  barChart('d3_avg',['Population','Intervention','Comparison','Outcome','Study'],comp,CLR.slice(0,5));
 
   addCard(g,'PICOS Distribution','d3_hist');
-  histChart('d3_hist', d.PICO, CLR[1]);
+  histChart('d3_hist',d.PICO,CLR[1]);
 
-  var pp = document.createElement('div');
-  pp.className = 'card';
-  pp.innerHTML = '<h3>Inclusion Decision (>=10)</h3><div class="chart-wrap" style="height:260px"><canvas id="d3_pie"></canvas></div>';
-  g.appendChild(pp);
+  addPieCard(g,'Inclusion Decision (>=10)','d3_pie');
   pieChart('d3_pie',['Include','Exclude'],
     [d.PICO.filter(function(v){return v>=10;}).length,
      d.PICO.filter(function(v){return v<10;}).length],
     ['#4ade80','#f87171']);
 
   addCard(g,'Population vs Outcome','d3_po',300);
-  scatterChart('d3_po', d.P, d.O, CLR[3]+'99','Population','Outcome');
+  scatterChart('d3_po',d.P,d.O,CLR[3]+'99','Population','Outcome');
 
   addCard(g,'Intervention vs Outcome','d3_io',300);
-  scatterChart('d3_io', d.I, d.O, CLR[4]+'99','Intervention','Outcome');
+  scatterChart('d3_io',d.I,d.O,CLR[4]+'99','Intervention','Outcome');
 
   addCard(g,'PICOS Over Time','d3_time',300);
-  scatterChart('d3_time', d.years, d.PICO, CLR[5]+'99','Year','PICOS Score');
+  scatterChart('d3_time',d.years,d.PICO,CLR[5]+'99','Year','PICOS Score');
+
+  addDescPanel(parent, {
+    icon:'🏗️', iconBg:'#2a1a3a',
+    title:'PICOS Framework — Structured Evidence Mapping for SHM Technology Selection',
+    subtitle:'Clinical-grade inclusion criteria adapted to select field-applicable SHM methodologies from the literature',
+    body:'PICOS was originally developed for systematic medical reviews but maps directly onto industrial technology selection. In SHM terms: <strong>Population</strong> identifies the structural asset class studied (bridges, pipelines, wind turbine blades, pressure vessels); <strong>Intervention</strong> captures the sensing or analysis technology deployed (fiber Bragg grating, piezoelectric transducers, accelerometers, acoustic emission); <strong>Comparison</strong> flags papers that benchmark against an existing baseline or conventional method — the most valuable evidence type for procurement justification; <strong>Outcome</strong> measures the damage detection, classification, or assessment capability demonstrated; and <strong>Study type</strong> distinguishes experimental field studies from numerical simulations. Papers scoring 10 or above across these five dimensions represent directly deployable evidence — they describe a similar structure, using a comparable sensor, validated against a known baseline, with a demonstrated damage outcome from real or laboratory testing.',
+    insight:'When shortlisting sensor technologies for a new SHM system, filter to PICOS >= 10 AND Population matching your asset class. This yields a peer-reviewed evidence base that your procurement team, asset owner, and insurer can all rely on. Papers with high Intervention and Outcome scores but low Comparison scores are promising but carry higher technical risk — budget additional validation testing if you adopt their methods.',
+    cards:[
+      {tag:'tag-scope',tagLabel:'Coverage',name:'Avg PICOS Component',desc:'Bar chart showing which evidence dimensions are well-covered. A low Comparison average means the corpus lacks head-to-head benchmarking studies — a gap that should be flagged in the systematic review limitations section.'},
+      {tag:'tag-scope',tagLabel:'Distribution',name:'PICOS Distribution',desc:'Histogram of total PICOS scores. A peak at low values suggests many papers address only one or two dimensions — theoretical or simulation-only work. A peak above 10 confirms a mature, well-evidenced field.'},
+      {tag:'tag-priority',tagLabel:'Gate',name:'Inclusion Decision',desc:'Binary pie chart of the 10-point inclusion threshold. The inclusion rate directly determines the final synthesis pool size. Rates below 20% suggest search strategy should be broadened; above 60% suggests over-narrow keywords.'},
+      {tag:'tag-depth',tagLabel:'Matrix',name:'Population vs Outcome',desc:'Scatter showing whether papers studying your target structure type also report strong outcome evidence. Clusters in the upper right are gold-standard references for asset-specific technology selection.'},
+      {tag:'tag-depth',tagLabel:'Matrix',name:'Intervention vs Outcome',desc:'Technology-outcome scatter. Sensors with consistently high outcome scores across multiple papers demonstrate proven detection capability — the strongest justification for specifying them in a tender.'},
+      {tag:'tag-schedule',tagLabel:'Trend',name:'PICOS Over Time',desc:'Tracks whether papers are becoming more comprehensive over time. Rising PICOS scores year-on-year confirm the research community is moving from proof-of-concept toward field-validated, deployment-ready methods.'}
+    ]
+  });
 }
 
-/* ---- Dashboard 4 ---- */
+/* ===== Dashboard 4 ===== */
 function buildD4(parent, d) {
   addTitle(parent, 'Dashboard 4 - MoSCoW Method');
   var mL = ['Must Read','Should Read','Could Read','Wont Read'];
   var mColors = ['#4ade80','#60a5fa','#fbbf24','#f87171'];
 
   var moscow = d.CRAAP.map(function(c,i){
-    var s = c + d.PICO[i]/2;
-    if (s>=12) return 0;
-    if (s>=8)  return 1;
-    if (s>=5)  return 2;
-    return 3;
+    var s=c+d.PICO[i]/2;
+    if(s>=12)return 0; if(s>=8)return 1; if(s>=5)return 2; return 3;
   });
-  var mCnt = [0,1,2,3].map(function(m){ return moscow.filter(function(x){ return x===m; }).length; });
+  var mCnt=[0,1,2,3].map(function(m){return moscow.filter(function(x){return x===m;}).length;});
   var g = addGrid(parent);
 
   addCard(g,'MoSCoW Distribution','d4_bar');
-  barChart('d4_bar', mL, mCnt, mColors);
+  barChart('d4_bar',mL,mCnt,mColors);
 
-  var mp = document.createElement('div');
-  mp.className = 'card';
-  mp.innerHTML = '<h3>MoSCoW Proportions</h3><div class="chart-wrap" style="height:260px"><canvas id="d4_pie"></canvas></div>';
-  g.appendChild(mp);
-  pieChart('d4_pie', mL, mCnt, mColors);
+  addPieCard(g,'MoSCoW Proportions','d4_pie');
+  pieChart('d4_pie',mL,mCnt,mColors);
 
   addCard(g,'MoSCoW by Year and Quality','d4_sc',300);
-  var mcol = moscow.map(function(m){ return mColors[m]+'99'; });
-  scatterChart('d4_sc', d.years, d.CRAAP, mcol,'Year','CRAAP');
+  var mcol=moscow.map(function(m){return mColors[m]+'99';});
+  scatterChart('d4_sc',d.years,d.CRAAP,mcol,'Year','CRAAP');
 
   addCard(g,'Cumulative Reading Load','d4_cum');
-  var cumM = mCnt.map(function(v,i){ return mCnt.slice(0,i+1).reduce(function(a,b){ return a+b; },0); });
-  barChart('d4_cum', mL, cumM, CLR[2]);
+  var cumM=mCnt.map(function(v,i){return mCnt.slice(0,i+1).reduce(function(a,b){return a+b;},0);});
+  barChart('d4_cum',mL,cumM,CLR[2]);
 
   addCard(g,'PICOS vs CRAAP','d4_pc',300);
-  scatterChart('d4_pc', d.PICO, d.CRAAP, CLR[6]+'99','PICOS','CRAAP');
+  scatterChart('d4_pc',d.PICO,d.CRAAP,CLR[6]+'99','PICOS','CRAAP');
 
-  var sc = document.createElement('div');
-  sc.className = 'card';
-  sc.innerHTML = '<h3>Summary Stats</h3><div class="stat-grid">' +
-    mL.map(function(l,i){ return '<div class="stat"><div class="val" style="color:'+mColors[i]+'">'+mCnt[i]+'</div><div class="lbl">'+l+'</div></div>'; }).join('') +
+  var sc=document.createElement('div');
+  sc.className='card';
+  sc.innerHTML='<h3>Summary Stats</h3><div class="stat-grid">'+
+    mL.map(function(l,i){return '<div class="stat"><div class="val" style="color:'+mColors[i]+'">'+mCnt[i]+'</div><div class="lbl">'+l+'</div></div>';}).join('')+
     '</div>';
   g.appendChild(sc);
+
+  addDescPanel(parent, {
+    icon:'📋', iconBg:'#2a2a1a',
+    title:'MoSCoW Method — Engineering Review Backlog Management',
+    subtitle:'Agile prioritisation framework converting quality and scope scores into actionable reading sprints',
+    body:'Project engineering teams run literature reviews under tight schedule constraints — a 2-week technology selection sprint cannot accommodate 400 papers equally. MoSCoW converts the combined CRAAP quality score and PICOS scope score into a four-tier reading backlog that maps directly onto engineering sprint planning. <strong>Must Read</strong> (combined score >= 12) papers are mandatory inputs to any engineering decision — they are high-quality AND comprehensively scoped, the equivalent of a Tier 1 code or standard. <strong>Should Read</strong> (8–12) papers provide important context and methodology detail that strengthens the technical argument. <strong>Could Read</strong> (5–8) papers are useful background that can be consumed during project quiet periods or by support engineers. <strong>Wont Read</strong> (below 5) papers are formally de-scoped and documented as excluded with reason — a requirement for ISO 9001-compliant literature reviews.',
+    insight:'Map MoSCoW tiers directly to your project Work Breakdown Structure (WBS): Must Read papers feed directly into the Technical Basis Document (TBD); Should Read papers populate the State-of-the-Art section; Could Read papers are archived in the project knowledge management system for future reference; Wont Read papers are logged in the exclusion register with a one-line rationale. This satisfies the traceability requirements of DNV-ST-0359, IEC 61511, and similar SHM-relevant standards.',
+    cards:[
+      {tag:'tag-priority',tagLabel:'Must',name:'MoSCoW Distribution',desc:'Bar count per tier. A healthy distribution has a small Must Read tier (10-20% of corpus) and a large Wont Read tier — confirming that the search strategy captured broad scope and the filter is working effectively.'},
+      {tag:'tag-priority',tagLabel:'Proportion',name:'MoSCoW Proportions',desc:'Pie chart of tier sizes. If Must Read exceeds 30% the quality threshold may be too low; below 5% suggests the search keywords are too narrow to capture the leading methods.'},
+      {tag:'tag-depth',tagLabel:'Map',name:'Year and Quality Map',desc:'Colour-coded scatter of year vs CRAAP by MoSCoW tier. Green Must Read dots in recent years confirm the field has current, high-quality literature supporting the technology choice.'},
+      {tag:'tag-schedule',tagLabel:'Load',name:'Cumulative Reading Load',desc:'Cumulative paper count by tier. Use this to estimate engineer-hours: Must Read = 2h/paper deep review; Should Read = 45min; Could Read = 15min abstract scan; Wont Read = 0.'},
+      {tag:'tag-scope',tagLabel:'Matrix',name:'PICOS vs CRAAP',desc:'The definitive quality-scope scatter. The upper-right cluster is your Must Read cohort. Papers with high PICOS but low CRAAP are technically relevant but poorly evidenced — treat with caution in regulatory submissions.'},
+      {tag:'tag-quality',tagLabel:'KPIs',name:'Summary Stats',desc:'At-a-glance tier counts for project status reporting. Include these numbers in the Literature Review Methodology section of your engineering report to demonstrate systematic, auditable evidence management.'}
+    ]
+  });
 }
 
-/* ---- Dashboard 5 ---- */
+/* ===== Dashboard 5 ===== */
 function buildD5(parent, d) {
   addTitle(parent, 'Dashboard 5 - Bloom Taxonomy');
-  var bloomKW = [
+  var bloomKW=[
     ['define','describe','list','identify','recall','name'],
     ['explain','summarize','classify','interpret','discuss'],
     ['apply','demonstrate','implement','solve','calculate'],
@@ -537,74 +608,81 @@ function buildD5(parent, d) {
     ['evaluate','judge','justify','critique','assess'],
     ['design','create','construct','propose','develop']
   ];
-  var bLab = ['Remember','Understand','Apply','Analyze','Evaluate','Create'];
+  var bLab=['Remember','Understand','Apply','Analyze','Evaluate','Create'];
 
-  var bScr = d.abstracts.map(function(ab){
-    var t = ab.toLowerCase();
-    return bloomKW.map(function(kws){
-      return kws.reduce(function(s,k){ return s+kwCount(t,k); },0);
-    });
+  var bScr=d.abstracts.map(function(ab){
+    var t=ab.toLowerCase();
+    return bloomKW.map(function(kws){return kws.reduce(function(s,k){return s+kwCount(t,k);},0);});
   });
-  var bLvl = bScr.map(function(row){
-    var mx = Math.max.apply(null,row);
-    return row.indexOf(mx);
-  });
-  var bCnt = bLab.map(function(_,i){ return bLvl.filter(function(x){ return x===i; }).length; });
-  var bAvg = bLab.map(function(_,i){ return avg(bScr.map(function(r){ return r[i]; })); });
-  var g = addGrid(parent);
+  var bLvl=bScr.map(function(row){var mx=Math.max.apply(null,row);return row.indexOf(mx);});
+  var bCnt=bLab.map(function(_,i){return bLvl.filter(function(x){return x===i;}).length;});
+  var bAvg=bLab.map(function(_,i){return avg(bScr.map(function(r){return r[i];}));});
+  var g=addGrid(parent);
 
   addCard(g,'Bloom Level Distribution','d5_bar');
-  barChart('d5_bar', bLab, bCnt, CLR.slice(0,6));
+  barChart('d5_bar',bLab,bCnt,CLR.slice(0,6));
 
-  var bp = document.createElement('div');
-  bp.className = 'card';
-  bp.innerHTML = '<h3>Bloom Proportions</h3><div class="chart-wrap" style="height:260px"><canvas id="d5_pie"></canvas></div>';
-  g.appendChild(bp);
-  pieChart('d5_pie', bLab, bCnt, CLR.slice(0,6));
+  addPieCard(g,'Bloom Proportions','d5_pie');
+  pieChart('d5_pie',bLab,bCnt,CLR.slice(0,6));
 
   addCard(g,'Avg Keyword Score per Level','d5_avg');
-  barChart('d5_avg', bLab, bAvg, CLR.slice(0,6));
+  barChart('d5_avg',bLab,bAvg,CLR.slice(0,6));
 
   addCard(g,'Bloom Level Over Time','d5_time',300);
-  scatterChart('d5_time', d.years, bLvl.map(function(v){ return v+1; }), CLR[3]+'99','Year','Bloom Level');
+  scatterChart('d5_time',d.years,bLvl.map(function(v){return v+1;}),CLR[3]+'99','Year','Bloom Level');
 
   addCard(g,'Learning Depth Accumulation','d5_cum');
-  var sorted = bLvl.slice().sort(function(a,b){ return a-b; });
-  var cumB = sorted.map(function(v,i){ return sorted.slice(0,i+1).reduce(function(a,b){ return a+b; },0); });
-  lineChart('d5_cum', sorted.map(function(_,i){ return i+1; }), cumB, CLR[4]);
+  var sorted=bLvl.slice().sort(function(a,b){return a-b;});
+  var cumB=sorted.map(function(v,i){return sorted.slice(0,i+1).reduce(function(a,b){return a+b;},0);});
+  lineChart('d5_cum',sorted.map(function(_,i){return i+1;}),cumB,CLR[4]);
 
-  var domIdx = bCnt.indexOf(Math.max.apply(null,bCnt));
-  var sc = document.createElement('div');
-  sc.className = 'card';
-  sc.innerHTML = '<h3>Top Dominant Level</h3><div style="text-align:center;padding:24px">' +
-    '<div style="font-size:3rem">&#x1F9E0;</div>' +
-    '<div style="font-size:1.4rem;font-weight:700;color:#7eb8f7;margin-top:8px">' + bLab[domIdx] + '</div>' +
-    '<div style="color:#8892a4;font-size:.85rem;margin-top:4px">' + bCnt[domIdx] + ' papers (' + (100*bCnt[domIdx]/d.N).toFixed(1) + '%)</div>' +
+  var domIdx=bCnt.indexOf(Math.max.apply(null,bCnt));
+  var sc=document.createElement('div');
+  sc.className='card';
+  sc.innerHTML='<h3>Top Dominant Level</h3><div style="text-align:center;padding:24px">'+
+    '<div style="font-size:3rem">&#x1F9E0;</div>'+
+    '<div style="font-size:1.4rem;font-weight:700;color:#7eb8f7;margin-top:8px">'+bLab[domIdx]+'</div>'+
+    '<div style="color:#8892a4;font-size:.85rem;margin-top:4px">'+bCnt[domIdx]+' papers ('+( 100*bCnt[domIdx]/d.N).toFixed(1)+'%)</div>'+
     '</div>';
   g.appendChild(sc);
+
+  addDescPanel(parent, {
+    icon:'🧠', iconBg:'#1a1a3a',
+    title:'Bloom Taxonomy — Knowledge Maturity Profiling of the SHM Corpus',
+    subtitle:'Cognitive depth mapping to align literature with engineering competency development and R&D investment stage',
+    body:'Not all papers contribute equally to an industrial project. A paper that merely <strong>describes</strong> a sensor type (Remember level) has different value than one that <strong>proposes a new algorithm</strong> (Create level) or <strong>evaluates competing methods against field data</strong> (Evaluate level). Bloom\'s Taxonomy classifies the cognitive depth of each paper by its dominant action vocabulary, revealing the intellectual maturity of the research field. In SHM industrial contexts: Apply and Analyze papers are immediately actionable for system specification and sensor selection. Evaluate papers provide the comparative evidence needed for technology justification in client-facing documents. Create papers signal the leading edge — prototype methodologies that may require 2–5 years to reach TRL 6+. Remember and Understand papers are typically background material suitable for introduction sections and training programmes.',
+    insight:'Use the Bloom distribution to assess R&D investment stage. A corpus dominated by Apply/Analyze papers confirms the technology is deployment-ready — appropriate for capital expenditure approval. A corpus dominated by Create/Evaluate papers signals an emerging technology requiring further development funding before field deployment. Include this analysis in your Technology Readiness Assessment (TRA) to justify R&D budget allocation to the project steering committee.',
+    cards:[
+      {tag:'tag-depth',tagLabel:'Maturity',name:'Bloom Level Distribution',desc:'Bar chart of papers per cognitive tier. For deployment-ready SHM systems, you want the majority of papers at Apply, Analyze, or Evaluate — confirming the technology has moved beyond conceptual description.'},
+      {tag:'tag-depth',tagLabel:'Proportion',name:'Bloom Proportions',desc:'Pie chart of cognitive tier split. A heavy Remember/Understand weighting warns that the field is still predominantly descriptive — higher risk for industrial adoption without additional pilot testing.'},
+      {tag:'tag-quality',tagLabel:'Signal',name:'Avg Keyword Score',desc:'Average keyword density per Bloom level. High scores at Evaluate and Create confirm genuine methodological depth in those papers, not just surface-level use of action verbs.'},
+      {tag:'tag-schedule',tagLabel:'Trend',name:'Bloom Level Over Time',desc:'Tracks cognitive maturity trajectory. Upward trend over years — from Remember toward Create — confirms a healthy research progression from theory to practice. Flat trends suggest stagnation.'},
+      {tag:'tag-priority',tagLabel:'Curve',name:'Learning Depth Accumulation',desc:'Cumulative cognitive depth curve across the sorted corpus. The curve slope reveals whether high-depth papers are concentrated (steep early rise) or sparse (gradual rise throughout).'},
+      {tag:'tag-depth',tagLabel:'KPI',name:'Dominant Level',desc:'The single most common Bloom level across all papers — the intellectual center of gravity of the field. Share this metric in technical workshops to calibrate team expectations about implementation readiness.'}
+    ]
+  });
 }
 
-/* ---- Dashboard 6 ---- */
+/* ===== Dashboard 6 ===== */
 function buildD6(parent, d) {
   addTitle(parent, 'Dashboard 6 - Spaced Repetition SM-2');
-  var EF = [], intervals = [];
-  for (var i = 0; i < d.N; i++) {
-    var q = Math.min(5, Math.max(0, Math.round(d.CRAAP[i])));
-    var ef = Math.max(1.3, 2.5 + 0.1 - (5-q)*(0.08+(5-q)*0.02));
-    var iv = q >= 3 ? 6 : 1;
+  var EF=[],intervals=[];
+  for (var i=0;i<d.N;i++){
+    var q=Math.min(5,Math.max(0,Math.round(d.CRAAP[i])));
+    var ef=Math.max(1.3,2.5+0.1-(5-q)*(0.08+(5-q)*0.02));
     EF.push(ef);
-    intervals.push(iv);
+    intervals.push(q>=3?6:1);
   }
-  var g = addGrid(parent);
+  var g=addGrid(parent);
 
   addCard(g,'SM-2 Interval Distribution','d6_ivh');
-  histChart('d6_ivh', intervals, CLR[0]);
+  histChart('d6_ivh',intervals,CLR[0]);
 
   addCard(g,'Ease Factor Distribution','d6_efh');
-  histChart('d6_efh', EF, CLR[1]);
+  histChart('d6_efh',EF,CLR[1]);
 
   addCard(g,'Quality vs Review Interval','d6_qiv',300);
-  scatterChart('d6_qiv', d.CRAAP, intervals, CLR[2]+'99','CRAAP Score','Interval (days)');
+  scatterChart('d6_qiv',d.CRAAP,intervals,CLR[2]+'99','CRAAP Score','Interval (days)');
 
   addCard(g,'Review Schedule Buckets','d6_bkt');
   barChart('d6_bkt',['Today','This Week','This Month','Later'],
@@ -615,71 +693,95 @@ function buildD6(parent, d) {
     CLR.slice(0,4));
 
   addCard(g,'Year vs Ease Factor','d6_yef',300);
-  scatterChart('d6_yef', d.years, EF, CLR[4]+'99','Year','Ease Factor');
+  scatterChart('d6_yef',d.years,EF,CLR[4]+'99','Year','Ease Factor');
 
   addCard(g,'Sorted Review Schedule','d6_sort');
-  var si = intervals.slice().sort(function(a,b){ return a-b; });
-  lineChart('d6_sort', si.map(function(_,i){ return i+1; }), si, CLR[5]);
+  var si=intervals.slice().sort(function(a,b){return a-b;});
+  lineChart('d6_sort',si.map(function(_,i){return i+1;}),si,CLR[5]);
+
+  addDescPanel(parent, {
+    icon:'🔁', iconBg:'#1a2a1a',
+    title:'SM-2 Spaced Repetition — Sustained Knowledge Retention for Long-Duration SHM Projects',
+    subtitle:'Cognitive science-based review scheduling to maintain technical knowledge currency across multi-year infrastructure programmes',
+    body:'Large infrastructure SHM programmes — bridge health monitoring, pipeline integrity management, offshore structure inspection — span 5, 10, or 20 years. The engineering team that commissions the system in Year 1 will not be the same team operating it in Year 10. Institutional knowledge degrades. The SM-2 spaced repetition algorithm, adapted here from cognitive science, assigns each paper a personalised review interval based on its CRAAP quality score. High-quality papers (CRAAP > 7) are assigned longer intervals — they are well-understood, stable references that need periodic reinforcement. Low-quality papers require more frequent re-evaluation — they may have been superseded, corrected, or contextually reinterpreted. The <strong>Ease Factor (EF)</strong> quantifies how readily a paper\'s content can be retained; higher EF means less frequent review is needed to maintain comprehension. This transforms the literature corpus from a static bibliography into a living knowledge asset with a scheduled maintenance plan.',
+    insight:'Embed the SM-2 review schedule into your project Knowledge Management Plan (KMP). Assign "Today" bucket papers to the next project technical meeting agenda. "This Week" papers should be reviewed before any sensor specification freeze. "This Month" papers form the background reading list for new team members during onboarding. "Later" papers are archived in the project document management system (e.g. Aconex, ProjectWise) with scheduled review reminders triggered by project phase gates.',
+    cards:[
+      {tag:'tag-schedule',tagLabel:'Schedule',name:'SM-2 Interval Distribution',desc:'Histogram of review intervals across the corpus. A bimodal distribution (many "today" and many "later") is healthy — it separates the active technical core from stable reference material.'},
+      {tag:'tag-quality',tagLabel:'Retention',name:'Ease Factor Distribution',desc:'EF is a proxy for knowledge stability. High average EF means the field is well-established and team knowledge will be retained with minimal review effort. Low average EF signals a rapidly evolving field requiring more frequent literature updates.'},
+      {tag:'tag-depth',tagLabel:'Correlation',name:'Quality vs Review Interval',desc:'Confirms that higher-quality papers earn longer intervals — the core logic of SM-2. Outliers with high CRAAP but short intervals indicate papers that are technically excellent but address fast-moving topics.'},
+      {tag:'tag-schedule',tagLabel:'Buckets',name:'Review Schedule Buckets',desc:'Operational view of the review workload. Use this to schedule team literature review meetings. "Today" bucket should be cleared weekly; "This Month" reviewed at phase gate reviews.'},
+      {tag:'tag-depth',tagLabel:'Trend',name:'Year vs Ease Factor',desc:'Reveals whether recent papers are harder or easier to retain. Declining EF in recent years indicates accelerating technical complexity — a signal to increase training investment for the engineering team.'},
+      {tag:'tag-schedule',tagLabel:'Curve',name:'Sorted Review Schedule',desc:'Full review timeline sorted from shortest to longest interval. The curve shape guides resource planning: a steep early rise means most papers need near-term attention; a gradual rise indicates a well-distributed maintenance schedule.'}
+    ]
+  });
 }
 
-/* ---- Dashboard 7 ---- */
+/* ===== Dashboard 7 ===== */
 function buildD7(parent, d) {
   addTitle(parent, 'Dashboard 7 - SALSA Framework');
-  var sKW = [
+  var sKW=[
     ['search','database','scopus','pubmed','query','literature'],
     ['quality','appraise','evaluate','assess','bias','validity'],
     ['analyze','extract','categorize','classify','code','theme'],
     ['synthesize','integrate','combine','narrative','meta','aggregate'],
     ['result','finding','conclusion','implication','evidence','significant']
   ];
-  var sLab = ['Search','Appraisal','Lysis','Synthesis','Analysis'];
+  var sLab=['Search','Appraisal','Lysis','Synthesis','Analysis'];
 
-  var sScr = d.abstracts.map(function(ab){
-    var t = ab.toLowerCase();
-    return sKW.map(function(kws){
-      return kws.reduce(function(s,k){ return s+kwCount(t,k); },0);
-    });
+  var sScr=d.abstracts.map(function(ab){
+    var t=ab.toLowerCase();
+    return sKW.map(function(kws){return kws.reduce(function(s,k){return s+kwCount(t,k);},0);});
   });
-  var sStg = sScr.map(function(row){
-    var mx = Math.max.apply(null,row);
-    return row.indexOf(mx);
-  });
-  var sCnt = sLab.map(function(_,i){ return sStg.filter(function(x){ return x===i; }).length; });
-  var sAvg = sLab.map(function(_,i){ return avg(sScr.map(function(r){ return r[i]; })); });
-  var synthScores = sScr.map(function(r){ return r[3]; });
-  var g = addGrid(parent);
+  var sStg=sScr.map(function(row){var mx=Math.max.apply(null,row);return row.indexOf(mx);});
+  var sCnt=sLab.map(function(_,i){return sStg.filter(function(x){return x===i;}).length;});
+  var sAvg=sLab.map(function(_,i){return avg(sScr.map(function(r){return r[i];}));});
+  var synthScores=sScr.map(function(r){return r[3];});
+  var g=addGrid(parent);
 
   addCard(g,'SALSA Stage Distribution','d7_bar');
-  barChart('d7_bar', sLab, sCnt, CLR.slice(0,5));
+  barChart('d7_bar',sLab,sCnt,CLR.slice(0,5));
 
-  var sp = document.createElement('div');
-  sp.className = 'card';
-  sp.innerHTML = '<h3>SALSA Proportions</h3><div class="chart-wrap" style="height:260px"><canvas id="d7_pie"></canvas></div>';
-  g.appendChild(sp);
-  pieChart('d7_pie', sLab, sCnt, CLR.slice(0,5));
+  addPieCard(g,'SALSA Proportions','d7_pie');
+  pieChart('d7_pie',sLab,sCnt,CLR.slice(0,5));
 
   addCard(g,'Avg Score per SALSA Stage','d7_avg');
-  barChart('d7_avg', sLab, sAvg, CLR.slice(0,5));
+  barChart('d7_avg',sLab,sAvg,CLR.slice(0,5));
 
   addCard(g,'SALSA Stage Over Time','d7_time',300);
-  scatterChart('d7_time', d.years, sStg.map(function(v){ return v+1; }), CLR[2]+'99','Year','SALSA Stage');
+  scatterChart('d7_time',d.years,sStg.map(function(v){return v+1;}),CLR[2]+'99','Year','SALSA Stage');
 
   addCard(g,'Quality vs Synthesis Depth','d7_qsd',300);
-  scatterChart('d7_qsd', d.CRAAP, synthScores, CLR[3]+'99','CRAAP Score','Synthesis Score');
+  scatterChart('d7_qsd',d.CRAAP,synthScores,CLR[3]+'99','CRAAP Score','Synthesis Score');
 
-  var sc = document.createElement('div');
-  sc.className = 'card';
-  sc.innerHTML = '<h3>Stage Summary</h3><div class="stat-grid">' +
-    sLab.map(function(l,i){ return '<div class="stat"><div class="val" style="color:'+CLR[i]+'">'+sCnt[i]+'</div><div class="lbl">'+l+'</div></div>'; }).join('') +
+  var sc=document.createElement('div');
+  sc.className='card';
+  sc.innerHTML='<h3>Stage Summary</h3><div class="stat-grid">'+
+    sLab.map(function(l,i){return '<div class="stat"><div class="val" style="color:'+CLR[i]+'">'+sCnt[i]+'</div><div class="lbl">'+l+'</div></div>';}).join('')+
     '</div>';
   g.appendChild(sc);
+
+  addDescPanel(parent, {
+    icon:'🔗', iconBg:'#2a1a1a',
+    title:'SALSA Framework — Systematic Review Process Audit and Evidence Synthesis Quality',
+    subtitle:'End-to-end review pipeline transparency for ISO-compliant SHM evidence management',
+    body:'SALSA (Search, Appraisal, Lysis, Synthesis, Analysis) maps the entire systematic review pipeline as a process flow, allowing engineering managers to audit where the literature review effort is concentrated and where gaps exist. In ISO 55000 asset management and IEC 61511 functional safety contexts, the systematic review itself must be documented as a traceable process. <strong>Search</strong> stage papers describe database methodology and query construction. <strong>Appraisal</strong> papers explicitly address quality assessment and bias evaluation. <strong>Lysis</strong> papers perform deep extraction, categorisation, and thematic coding of evidence. <strong>Synthesis</strong> papers integrate multiple evidence streams — meta-analyses and narrative reviews — providing the highest level of evidence for technology adoption decisions. <strong>Analysis</strong> papers present final findings, conclusions, and deployment implications. A healthy SALSA distribution shows papers at all five stages, confirming a comprehensive and methodologically sound review process.',
+    insight:'Present the SALSA stage distribution in the Literature Review Methodology section of your project Technical Basis Document. Regulators and independent technical authorities (ITAs) increasingly require evidence that systematic reviews have been conducted — not just that papers were read. A strong Synthesis stage count (papers that aggregate multiple studies) is the single most powerful indicator of a mature, deployment-ready evidence base. If the Synthesis stage is empty, commission a targeted search for meta-analyses and systematic reviews specifically.',
+    cards:[
+      {tag:'tag-process',tagLabel:'Pipeline',name:'SALSA Stage Distribution',desc:'Bar chart of papers per review stage. An empty Synthesis bar is a critical gap — it means no integrating evidence exists and technology decisions rest on individual studies rather than consolidated findings.'},
+      {tag:'tag-process',tagLabel:'Balance',name:'SALSA Proportions',desc:'Pie chart of stage coverage. A Search-heavy distribution may indicate the corpus contains many methodology papers rather than results papers — useful for audit but not for technology specification.'},
+      {tag:'tag-quality',tagLabel:'Depth',name:'Avg Score per Stage',desc:'Average keyword density per SALSA stage. High Lysis and Synthesis scores confirm the corpus contains detailed extraction and integration work — the strongest evidence tier for engineering decision-making.'},
+      {tag:'tag-schedule',tagLabel:'Trend',name:'Stage Over Time',desc:'Tracks the evolution of review sophistication over years. A shift from Search-dominant in early years to Synthesis-dominant in recent years confirms field maturity and readiness for industrial standardisation.'},
+      {tag:'tag-depth',tagLabel:'Matrix',name:'Quality vs Synthesis Depth',desc:'Scatter of CRAAP score vs Synthesis keyword density. Papers in the upper-right quadrant are high-quality synthesis works — the crown jewels of the evidence base that should be cited first in any engineering report.'},
+      {tag:'tag-process',tagLabel:'KPIs',name:'Stage Summary',desc:'At-a-glance stage counts for the project review audit trail. Document these numbers in the systematic review protocol to demonstrate methodological completeness to certification bodies and independent reviewers.'}
+    ]
+  });
 }
 
 function exportAll() {
-  for (var i = 0; i < allCharts.length; i++) {
-    var a = document.createElement('a');
-    a.href = allCharts[i].toBase64Image();
-    a.download = 'chart_' + (i+1) + '.png';
+  for (var i=0;i<allCharts.length;i++){
+    var a=document.createElement('a');
+    a.href=allCharts[i].toBase64Image();
+    a.download='chart_'+(i+1)+'.png';
     a.click();
   }
 }
