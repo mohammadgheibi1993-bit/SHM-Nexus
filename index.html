@@ -3,15 +3,18 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Literature Review Dashboards</title>
+<title>SHM Nexus</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Segoe UI",sans-serif;background:#0f1117;color:#e0e0e0;min-height:100vh}
-header{background:linear-gradient(135deg,#1a1f2e,#252d40);padding:24px 32px;border-bottom:1px solid #2e3650}
-header h1{font-size:1.5rem;font-weight:700;color:#7eb8f7}
-header p{font-size:.85rem;color:#8892a4;margin-top:4px}
+header{background:linear-gradient(135deg,#0d1220,#1a2540);padding:20px 32px;border-bottom:1px solid #2e3650;display:flex;align-items:center;gap:18px}
+.logo-wrap{flex-shrink:0}
+.logo-wrap svg{display:block}
+.header-text h1{font-size:1.45rem;font-weight:800;color:#7eb8f7;letter-spacing:.04em}
+.header-text h1 span{color:#4ade80}
+.header-text p{font-size:.82rem;color:#8892a4;margin-top:3px}
 #upload-zone{margin:32px auto;max-width:600px;border:2px dashed #3a4460;border-radius:16px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .25s;background:#141824}
 #upload-zone:hover{border-color:#7eb8f7;background:#1a2035}
 #upload-zone p{color:#8892a4;font-size:.9rem}
@@ -49,8 +52,33 @@ header p{font-size:.85rem;color:#8892a4;margin-top:4px}
 </head>
 <body>
 <header>
-  <h1>Literature Review Categorization Dashboards</h1>
-  <p>Upload your Excel screening file to generate all 7 analysis dashboards</p>
+  <div class="logo-wrap">
+    <svg width="54" height="54" viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer ring -->
+      <circle cx="27" cy="27" r="25" fill="none" stroke="#2e3650" stroke-width="2"/>
+      <!-- Structure / bridge silhouette -->
+      <polyline points="6,38 14,22 20,30 27,14 34,30 40,22 48,38"
+                fill="none" stroke="#7eb8f7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Sensor pulse rings -->
+      <circle cx="27" cy="14" r="3.2" fill="#4ade80"/>
+      <circle cx="27" cy="14" r="6"   fill="none" stroke="#4ade80" stroke-width="1.2" opacity=".55"/>
+      <circle cx="27" cy="14" r="9"   fill="none" stroke="#4ade80" stroke-width=".7"  opacity=".25"/>
+      <!-- Node dots -->
+      <circle cx="14" cy="22" r="2.2" fill="#7eb8f7"/>
+      <circle cx="20" cy="30" r="2.2" fill="#7eb8f7"/>
+      <circle cx="34" cy="30" r="2.2" fill="#7eb8f7"/>
+      <circle cx="40" cy="22" r="2.2" fill="#7eb8f7"/>
+      <!-- Nexus centre dot -->
+      <circle cx="27" cy="27" r="2.5" fill="#f472b6"/>
+      <!-- Connector lines to centre -->
+      <line x1="20" y1="30" x2="27" y2="27" stroke="#f472b688" stroke-width="1"/>
+      <line x1="34" y1="30" x2="27" y2="27" stroke="#f472b688" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>SHM <span>Nexus</span></h1>
+    <p>Structural Health Monitoring — Literature Review Categorization Dashboards</p>
+  </div>
 </header>
 <div id="upload-zone" onclick="document.getElementById('file-input').click()">
   <p style="font-size:2rem;margin-bottom:8px">📂</p>
